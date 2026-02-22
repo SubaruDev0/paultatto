@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load static core_tags %}
+{% block title %}Seleccionar fecha — {{ site.site_name }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .calendar-day.available {
+        appearance: none;
+        -webkit-appearance: none;
+        background: color-mix(in srgb, var(--color-primary) 18%, var(--color-bg-alt)) !important;
+        color: var(--color-text) !important;
+        border-color: color-mix(in srgb, var(--color-primary) 45%, transparent) !important;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .calendar-day.available:hover {
+        background: var(--color-primary);
+        color: var(--color-button-text);
+        border-color: var(--color-primary);
+    }
+
+    .calendar-day.selected {
+        background: var(--color-primary) !important;
+        color: var(--color-button-text) !important;
+        border-color: var(--color-primary) !important;
+        font-weight: 700;
+    }
+
+    .calendar-day.unavailable {
+        opacity: 1;
+        color: color-mix(in srgb, var(--color-text-muted) 35%, transparent);
+        background-color: color-mix(in srgb, var(--color-bg-alt) 70%, transparent);
+        border-color: transparent;
+        cursor: not-allowed;
+    }
+
+    .calendar-day.past {
+        opacity: 1;
+        color: color-mix(in srgb, var(--color-text-muted) 25%, transparent);
+        background-color: color-mix(in srgb, var(--color-bg-alt) 50%, transparent);
+        border-color: transparent;
+        cursor: not-allowed;
+    }
+
+    .booking-service-description {
+        color: color-mix(in srgb, var(--color-text) 84%, var(--color-text-muted));
+        max-width: 75ch;
+        margin: 0.85rem auto 0;
+        line-height: 1.75;
+        white-space: pre-line;
+        text-wrap: pretty;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-wrapper">
+    <div class="container">
+
+        <div class="booking-progress">
+            <div class="progress-step done"><span class="step-number">✓</span><span class="step-label">Servicio</span>
+            </div>
+            <div class="progress-line progress-line--done"></div>
+            <div class="progress-step active"><span class="step-number">2</span><span class="step-label">Fecha</span>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step"><span class="step-number">3</span><span class="step-label">Confirmar</span></div>
+        </div>
+
+        <div class="booking-header">
+            <h1 class="booking-title">Elige una fecha</h1>
+            <p class="booking-subtitle">Selecciona un día y horario disponible para tu reserva.</p>
+            <div class="booking-service-summary">
+                <div class="booking-service-summary-thumb">
+                    {% if service.image %}
+                    <img src="{{ service.image.url }}" alt="{{ service.name }}" class="booking-service-summary-image">
+                    {% else %}
+                    <span class="booking-service-summary-fallback" aria-hidden="true">✦</span>
+                    {% endif %}
+                </div>
+                <div class="booking-service-summary-content">
+                    <p class="booking-service-summary-name">{{ service.name }}</p>
+                    <p class="booking-service-summary-meta">
+                        {{ service.duration_minutes }} min ·
+                        <strong id="booking-price-value" class="booking-service-summary-price">{{ initial_price|currency_clp }}</strong>
+                    </p>
+                </div>
+            </div>
+            {% if service.description %}
+            <p class="booking-service-description">{{ service.description }}</p>
+            {% endif %}
+        </div>
+
+        <div class="booking-calendar-wrapper">
+            {# Calendario renderizado por JS #}
+            <div class="calendar" id="booking-calendar">
+                <div class="calendar-nav">
+                    <button class="btn btn-icon" id="cal-prev" aria-label="Mes anterior">‹</button>
+                    <h2 class="calendar-month-label" id="cal-month-label"></h2>
+                    <button class="btn btn-icon" id="cal-next" aria-label="Mes siguiente">›</button>
+                </div>
+                <div class="calendar-weekdays">
+                    <span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span>
+                </div>
+                <div class="calendar-grid" id="cal-grid"></div>
+            </div>
+
+            {# Panel de horarios #}
+            <div class="time-slots-panel" id="time-slots-panel" aria-live="polite">
+                <h3 class="slots-title">Horarios disponibles</h3>
+                <p class="slots-hint" id="slots-hint">Selecciona una fecha para ver los horarios.</p>
+                <div class="slots-grid" id="slots-grid"></div>
+                <a href="#" class="btn btn-primary btn-block" id="confirm-slot-btn" style="display:none;">
+                    Confirmar horario →
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const AVAILABLE_DATES = {{ available_dates_json| safe }};
+    const SERVICE_SLUG = "{{ service.slug }}";
+    const SLOTS_URL = "{% url 'booking:get_slots' %}";
+    const STEP3_URL = "/agenda/{{ service.slug }}/confirmar/";
+    const INITIAL_SELECTED_DATE = "{{ initial_selected_date }}";
+</script>
+<script src="{% static 'js/booking-calendar.js' %}?v=20260222b"></script>
+{% endblock %}

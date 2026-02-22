@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% load static core_tags %}
+
+{% block title %}{{ site.site_name }} — {{ site.profession }}{% if site.city %} {{ site.city }}{% endif %}{% endblock %}
+{% block meta_description %}{{ site.description|default:site.tagline }}{% endblock %}
+
+{% block content %}
+
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECCIÓN HERO #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+<section class="hero" id="inicio">
+    {% if hero and hero.background_image %}
+    <div class="hero-bg" style="background-image:url('{{ hero.background_image.url }}')"></div>
+    <div class="hero-overlay"></div>
+    {% else %}
+    <div class="hero-bg hero-bg--gradient"></div>
+    {% endif %}
+
+    <div class="hero-content container">
+        <div class="hero-text" data-animate="fade-up">
+            {% if hero %}
+            <h1 class="hero-title">{{ hero.title|default:site.hero_title|default:site.site_name }}</h1>
+            <p class="hero-subtitle">{{ hero.subtitle|default:site.hero_subtitle|default:site.tagline }}</p>
+            {% else %}
+            <h1 class="hero-title">{{ site.hero_title|default:site.site_name }}</h1>
+            <p class="hero-subtitle">{{ site.hero_subtitle|default:site.tagline }}</p>
+            {% endif %}
+
+            <div class="hero-profession">
+                <span class="hero-badge">{{ site.profession }}{% if site.city %} · {{ site.city }}{% endif %}</span>
+            </div>
+
+            <div class="hero-actions">
+                <a href="{% url 'booking:step1' %}" class="btn btn-primary btn-lg" id="hero-booking-btn">
+                    {{ site.booking_cta_text }}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" width="18" height="18">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                </a>
+                <a href="#servicios" class="btn btn-outline btn-lg">Ver servicios</a>
+            </div>
+        </div>
+
+        <div class="hero-stats" data-animate="fade-up" data-delay="200">
+            <div class="stat-card">
+                <span class="stat-number">{{ stats_clients }}</span>
+                <span class="stat-label">Clientes reales</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ stats_services }}</span>
+                <span class="stat-label">Servicios activos</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ stats_bookings }}</span>
+                <span class="stat-label">Reservas totales</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-scroll-indicator">
+        <a href="#servicios" aria-label="Desplazarse hacia abajo">
+            <div class="scroll-arrow"></div>
+        </a>
+    </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECCIÓN DE SERVICIOS #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+<section class="section" id="servicios">
+    <div class="container">
+        <div class="section-header" data-animate="fade-up">
+            <span class="section-tag">Servicios</span>
+            <h2 class="section-title">Lo que ofrezco</h2>
+            <p class="section-subtitle">Cada servicio está pensado para realzar tu belleza natural con técnica y
+                dedicación.</p>
+        </div>
+
+        {% if services %}
+        <div class="services-grid">
+            {% for service in services %}
+            <article class="service-card" data-animate="fade-up" data-delay="{{ forloop.counter0 }}00">
+                <a href="{% url 'booking:step2' service.slug %}" class="service-card__link"
+                    id="book-service-{{ service.slug }}" aria-label="Agendar {{ service.name }}">
+                    {% if service.image %}
+                    <div class="service-card__image">
+                        <img src="{{ service.image.url }}" alt="{{ service.name }}" loading="lazy">
+                    </div>
+                    {% else %}
+                    <div class="service-card__image service-card__image--placeholder">
+                        <span class="service-placeholder-icon">✦</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="service-card__body">
+                        <h3 class="service-card__title">{{ service.name }}</h3>
+                        {% if service.description %}
+                        <p class="service-card__desc">{{ service.description|truncatewords:20 }}</p>
+                        {% endif %}
+                        <div class="service-card__meta">
+                            <span class="service-duration">⏱ {{ service.duration_minutes }} min</span>
+                            <span class="service-price">{{ service.price|currency_clp }}</span>
+                        </div>
+                        <span class="btn btn-primary btn-sm service-book-btn">Agendar</span>
+                    </div>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>⚡ Los servicios se cargarán pronto.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECCIÓN SOBRE MÍ #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{% if about %}
+<section class="section section--alt" id="sobre-mi">
+    <div class="container">
+        <div class="about-grid">
+            <div class="about-image" data-animate="fade-right">
+                {% if about.image %}
+                <img src="{{ about.image.url }}" alt="Foto de {{ site.site_name }}" class="about-photo about-photo--circle">
+                {% else %}
+                <div class="about-photo about-photo--circle about-photo--placeholder">
+                    <span>{{ site.site_name|first|upper }}</span>
+                </div>
+                {% endif %}
+                <div class="about-image-accent"></div>
+            </div>
+
+            <div class="about-content" data-animate="fade-left">
+                <span class="section-tag">{{ about.title }}</span>
+                <h2 class="section-title">{{ site.site_name }}</h2>
+                <div class="about-text">{{ about.content|linebreaks }}</div>
+
+                {% if about.social_link_1_url or about.social_link_2_url or about.social_link_3_url or site.instagram_url or site.tiktok_url or site.facebook_url %}
+                <div class="about-social-links">
+                    {% if about.social_link_1_url %}
+                    <a href="{{ about.social_link_1_url }}" class="about-social-link" target="_blank" rel="noopener">
+                        {{ about.social_link_1_label|default:"Red social 1" }}
+                    </a>
+                    {% endif %}
+                    {% if about.social_link_2_url %}
+                    <a href="{{ about.social_link_2_url }}" class="about-social-link" target="_blank" rel="noopener">
+                        {{ about.social_link_2_label|default:"Red social 2" }}
+                    </a>
+                    {% endif %}
+                    {% if about.social_link_3_url %}
+                    <a href="{{ about.social_link_3_url }}" class="about-social-link" target="_blank" rel="noopener">
+                        {{ about.social_link_3_label|default:"Red social 3" }}
+                    </a>
+                    {% endif %}
+                    {% if site.instagram_url and not about.social_link_1_url and not about.social_link_2_url and not about.social_link_3_url %}
+                    <a href="{{ site.instagram_url }}" class="about-social-link" target="_blank" rel="noopener">Instagram</a>
+                    {% endif %}
+                    {% if site.tiktok_url and not about.social_link_1_url and not about.social_link_2_url and not about.social_link_3_url %}
+                    <a href="{{ site.tiktok_url }}" class="about-social-link" target="_blank" rel="noopener">TikTok</a>
+                    {% endif %}
+                    {% if site.facebook_url and not about.social_link_1_url and not about.social_link_2_url and not about.social_link_3_url %}
+                    <a href="{{ site.facebook_url }}" class="about-social-link" target="_blank" rel="noopener">Facebook</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% if site.whatsapp_number %}
+                <div class="about-actions">
+                    <a href="{% whatsapp_link %}?text=Hola {{ site.site_name }}, me gustaría más información."
+                        class="btn btn-primary" target="_blank" rel="noopener" id="about-whatsapp-btn">
+                        Escribir por WhatsApp
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECCIÓN DE GALERÍA #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{% if gallery %}
+<section class="section" id="galeria">
+    <div class="container">
+        <div class="section-header" data-animate="fade-up">
+            <span class="section-tag">Portfolio</span>
+            <h2 class="section-title">Mi trabajo</h2>
+        </div>
+        <div class="gallery-grid">
+            {% for image in gallery %}
+            <figure class="gallery-item" data-animate="fade-up" data-delay="{{ forloop.counter0 }}00">
+                <img src="{{ image.image.url }}" alt="{{ image.caption|default:'Trabajo de '|add:site.site_name }}"
+                    loading="lazy">
+                {% if image.caption %}<figcaption>{{ image.caption }}</figcaption>{% endif %}
+            </figure>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECCIÓN DE NOVEDADES (POSTS) #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{% if latest_posts %}
+<section class="section" id="novedades">
+    <div class="container">
+        <div class="section-header" data-animate="fade-up">
+            <span class="section-tag">Novedades</span>
+            <h2 class="section-title">Últimas noticias</h2>
+            <p class="section-subtitle">Mantente al tanto de nuestros consejos y actualizaciones.</p>
+        </div>
+
+        <div class="news-grid">
+            {% for post in latest_posts %}
+            <article class="news-card" data-animate="fade-up" data-delay="{{ forloop.counter0 }}00">
+                {% if post.image %}
+                <a href="{% url 'posts:detail' post.pk %}" class="news-card__media">
+                    <img src="{{ post.image.url }}" alt="{{ post.title }}">
+                </a>
+                {% else %}
+                <a href="{% url 'posts:detail' post.pk %}" class="news-card__media news-card__media--empty">
+                    <span class="news-card__placeholder">Sin imagen</span>
+                </a>
+                {% endif %}
+                <div class="news-card__body">
+                    <span class="news-card__date">{{ post.created_at|date:"d M, Y" }}</span>
+                    <h3 class="news-card__title">
+                        <a href="{% url 'posts:detail' post.pk %}">{{ post.title }}</a>
+                    </h3>
+                    <p class="news-card__excerpt">{{ post.content|truncatewords:25 }}</p>
+                    <a href="{% url 'posts:detail' post.pk %}" class="news-card__cta">Leer más →</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# TESTIMONIOS #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECCIÓN CTA RESERVAS #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+<section class="cta-section" id="agendar">
+    <div class="container">
+        <div class="cta-content" data-animate="fade-up">
+            <h2 class="cta-title">¿Listo para tu transformación?</h2>
+            <p class="cta-subtitle">Agenda tu hora en minutos. Fácil, rápido y sin complicaciones.</p>
+            <a href="{% url 'booking:step1' %}" class="btn btn-primary btn-xl" id="cta-main-booking-btn">
+                {{ site.booking_cta_text }}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" width="20" height="20">
+                    <path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z" />
+                </svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

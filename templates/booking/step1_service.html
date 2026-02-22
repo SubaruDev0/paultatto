@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static core_tags %}
+{% block title %}Agendar — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="booking-wrapper">
+    <div class="container">
+
+        {# Pasos de progreso #}
+        <div class="booking-progress">
+            <div class="progress-step active" id="step-1">
+                <span class="step-number">1</span>
+                <span class="step-label">Servicio</span>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step" id="step-2">
+                <span class="step-number">2</span>
+                <span class="step-label">Fecha</span>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step" id="step-3">
+                <span class="step-number">3</span>
+                <span class="step-label">Confirmar</span>
+            </div>
+        </div>
+
+        <div class="booking-header">
+            <h1 class="booking-title">Selecciona un servicio</h1>
+            <p class="booking-subtitle">Elige el servicio que quieres agendar</p>
+        </div>
+
+        {% if services %}
+        <div class="booking-services-grid">
+            {% for service in services %}
+            <a href="{% url 'booking:step2' service.slug %}" class="booking-service-card"
+                id="select-service-{{ service.slug }}">
+                <div class="bsc-top">
+                    {% if service.image %}
+                    <img src="{{ service.image.url }}" alt="{{ service.name }}" class="bsc-image">
+                    {% else %}
+                    <div class="bsc-icon">✦</div>
+                    {% endif %}
+                </div>
+                <div class="bsc-body">
+                    <h3 class="bsc-name">{{ service.name }}</h3>
+                    {% if service.description %}
+                    <p class="bsc-desc">{{ service.description|truncatewords:15 }}</p>
+                    {% endif %}
+                    <div class="bsc-meta">
+                        <span class="bsc-duration">⏱ {{ service.duration_minutes }} min</span>
+                        <span class="bsc-price">{{ service.price|currency_clp }}</span>
+                    </div>
+                </div>
+                <div class="bsc-arrow">→</div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No hay servicios disponibles por el momento.</p>
+            <a href="/" class="btn btn-primary">Volver al inicio</a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

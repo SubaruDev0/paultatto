@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Novedades — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="section container posts-page">
+
+  <div class="section-header align-center posts-page__header">
+    <h1 class="section-title">Novedades</h1>
+    <p class="section-subtitle">Noticias, tips y lo último de {{ site.site_name }}</p>
+  </div>
+
+  {% if posts %}
+  <div class="news-grid posts-page__grid">
+    {% for post in posts %}
+    <article class="news-card">
+      {% if post.image %}
+      <a href="{% url 'posts:detail' post.pk %}" class="news-card__media">
+        <img src="{{ post.image.url }}" alt="{{ post.title }}">
+      </a>
+      {% else %}
+      <a href="{% url 'posts:detail' post.pk %}" class="news-card__media news-card__media--empty">
+        <span class="news-card__placeholder">Sin imagen</span>
+      </a>
+      {% endif %}
+      <div class="news-card__body">
+        <p class="news-card__date">{{ post.created_at|date:"d \d\e F, Y" }}</p>
+        <h2 class="news-card__title">
+          <a href="{% url 'posts:detail' post.pk %}">{{ post.title }}</a>
+        </h2>
+        <p class="news-card__excerpt">{{ post.content|truncatewords:22 }}</p>
+        <a href="{% url 'posts:detail' post.pk %}" class="news-card__cta">Leer más →</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  {# Paginación #}
+  {% if is_paginated %}
+  <div class="posts-pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="posts-pagination__link">&larr; Anterior</a>
+    {% endif %}
+    <span class="posts-pagination__status">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="posts-pagination__link">Siguiente &rarr;</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="posts-empty">
+    <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5Z" />
+      <polyline points="14 2 14 8 20 8" />
+    </svg>
+    <p style="font-size: 1.05rem;">Aún no hay novedades publicadas.</p>
+    <a href="/" class="posts-empty__link">← Volver al inicio</a>
+  </div>
+  {% endif %}
+
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static core_tags %}
+{% block title %}¡Cita confirmada! — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="booking-wrapper">
+    <div class="container">
+        <div class="success-card" data-animate="fade-up">
+
+            <div class="success-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.5" width="64" height="64">
+                    <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+            </div>
+
+            <h1 class="success-title">¡Cita confirmada!</h1>
+            <p class="success-subtitle">Te esperamos. Cualquier cambio puedes contactarme directamente.</p>
+
+            <div class="confirmation-details">
+                <div class="conf-code">
+                    <span class="conf-code-label">Código de confirmación</span>
+                    <span class="conf-code-value">{{ appointment.confirmation_code }}</span>
+                </div>
+                <dl class="conf-list">
+                    <div class="conf-item">
+                        <dt>Servicio</dt>
+                        <dd>{{ appointment.service.name }}</dd>
+                    </div>
+                    <div class="conf-item">
+                        <dt>Fecha</dt>
+                        <dd>{{ appointment.date }}</dd>
+                    </div>
+                    <div class="conf-item">
+                        <dt>Hora</dt>
+                        <dd>{{ appointment.start_time }} – {{ appointment.end_time }}</dd>
+                    </div>
+                    <div class="conf-item">
+                        <dt>Nombre</dt>
+                        <dd>{{ appointment.client_name }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="success-actions">
+                {% if site.whatsapp_number %}
+                <a href="{% whatsapp_link %}?text=Hola {{ site.site_name }}, acabo de agendar una cita ({{ appointment.confirmation_code }}) para el {{ appointment.date }} a las {{ appointment.start_time }}."
+                    class="btn btn-whatsapp" target="_blank" rel="noopener" id="success-whatsapp-btn">
+                    Confirmar por WhatsApp
+                </a>
+                {% endif %}
+                <a href="/" class="btn btn-outline">Volver al inicio</a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load static core_tags %}
+
+{% block title %}Confirmar cita — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="booking-wrapper">
+    <div class="container">
+
+        <div class="booking-progress">
+            <div class="progress-step done"><span class="step-number">✓</span><span class="step-label">Servicio</span></div>
+            <div class="progress-line progress-line--done"></div>
+            <div class="progress-step done"><span class="step-number">✓</span><span class="step-label">Fecha</span></div>
+            <div class="progress-line progress-line--done"></div>
+            <div class="progress-step active"><span class="step-number">3</span><span class="step-label">Confirmar</span></div>
+        </div>
+
+        <div class="booking-header">
+            <h1 class="booking-title">Confirma tu cita</h1>
+        </div>
+
+        <div class="booking-confirm-grid">
+
+            {# Tarjeta de resumen #}
+            <div class="booking-summary">
+                <h3 class="summary-title">Resumen de tu reserva</h3>
+                <div class="booking-service-summary booking-service-summary--card">
+                    <div class="booking-service-summary-thumb">
+                        {% if service.image %}
+                        <img src="{{ service.image.url }}" alt="{{ service.name }}" class="booking-service-summary-image">
+                        {% else %}
+                        <span class="booking-service-summary-fallback" aria-hidden="true">✦</span>
+                        {% endif %}
+                    </div>
+                    <div class="booking-service-summary-content">
+                        <p class="booking-service-summary-name">{{ service.name }}</p>
+                        <p class="booking-service-summary-meta">{{ service.duration_minutes }} min</p>
+                    </div>
+                </div>
+                <dl class="summary-list">
+                    <div class="summary-item">
+                        <dt>Fecha</dt>
+                        <dd>{{ selected_date }}</dd>
+                    </div>
+                    <div class="summary-item">
+                        <dt>Hora</dt>
+                        <dd>{{ selected_time }}</dd>
+                    </div>
+                    <div class="summary-item summary-item--price">
+                        <dt>Precio</dt>
+                        <dd class="price-highlight" id="display-price">{{ price_for_date|currency_clp }}</dd>
+                    </div>
+                    <div class="summary-item" id="discount-row" style="display:none;">
+                        <dt style="color: #4CAF50;">Descuento cupón</dt>
+                        <dd style="color: #4CAF50;" id="display-discount">-$0</dd>
+                    </div>
+                    <div class="summary-item summary-item--price" id="final-price-row" style="display:none;">
+                        <dt>Total a pagar</dt>
+                        <dd class="price-highlight" id="display-final-price"></dd>
+                    </div>
+                </dl>
+                <a href="{% url 'booking:step2' service.slug %}?date={{ selected_date }}" class="change-link">← Cambiar fecha / hora</a>
+            </div>
+
+            {# Formulario de cliente #}
+            <div class="booking-form-panel">
+                <h3 class="form-title">Tus datos de contacto</h3>
+
+                {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {% for error in form.non_field_errors %}
+                    <p class="form-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" class="booking-form" id="booking-confirm-form" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="date" value="{{ selected_date }}">
+                    <input type="hidden" name="time" value="{{ selected_time }}">
+
+                    {% for field in form %}
+                    <div class="form-group {% if field.errors %}form-group--error{% endif %}">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <ul class="field-errors">
+                            {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    {# ── Cupón de descuento ── #}
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label class="form-label">Cupón de descuento <span style="font-weight:400; color: #888;">(opcional)</span></label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="coupon-input" name="coupon_code" class="form-input"
+                                placeholder="Ej. MARZO10" style="flex: 2; text-transform: uppercase;" autocomplete="off">
+                            <button type="button" id="apply-coupon-btn" class="btn btn-outline" style="flex: 1; white-space: nowrap;">
+                                Aplicar
+                            </button>
+                        </div>
+                        <p id="coupon-message" style="margin-top: 8px; font-size: 0.9em; display: none;"></p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-xl btn-block" id="submit-booking-btn" style="margin-top: 20px;">
+                        Confirmar reserva
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" width="18" height="18">
+                            <path d="M20 6L9 17l-5-5" />
+                        </svg>
+                    </button>
+                    <p class="form-fine-print">Al confirmar aceptas nuestra política de cancelación. El pago se realiza en el local.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    var serviceSlug = "{{ service.slug }}";
+    var selectedDate = "{{ selected_date }}";
+    var validateUrl = "{% url 'booking:validate_coupon' %}";
+
+    function formatCLP(amount) {
+        return '$' + parseInt(amount).toLocaleString('es-CL') + ' CLP';
+    }
+
+    document.getElementById('apply-coupon-btn').addEventListener('click', function () {
+        var code = document.getElementById('coupon-input').value.trim().toUpperCase();
+        var msgEl = document.getElementById('coupon-message');
+        if (!code) {
+            msgEl.textContent = 'Ingresa un código de cupón.';
+            msgEl.style.color = '#dc3545';
+            msgEl.style.display = 'block';
+            return;
+        }
+        fetch(validateUrl + '?code=' + encodeURIComponent(code) + '&service=' + serviceSlug + '&date=' + selectedDate)
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                msgEl.style.display = 'block';
+                if (data.valid) {
+                    msgEl.textContent = '✅ ' + data.message;
+                    msgEl.style.color = '#4CAF50';
+                    document.getElementById('display-price').textContent = formatCLP(data.base_price);
+                    document.getElementById('discount-row').style.display = 'flex';
+                    document.getElementById('display-discount').textContent = '-' + formatCLP(data.discount);
+                    document.getElementById('final-price-row').style.display = 'flex';
+                    document.getElementById('display-final-price').textContent = formatCLP(data.final_price);
+                } else {
+                    msgEl.textContent = '❌ ' + data.message;
+                    msgEl.style.color = '#dc3545';
+                    document.getElementById('discount-row').style.display = 'none';
+                    document.getElementById('final-price-row').style.display = 'none';
+                }
+            })
+            .catch(function () {
+                msgEl.textContent = 'Error al validar el cupón.';
+                msgEl.style.color = '#dc3545';
+                msgEl.style.display = 'block';
+            });
+    });
+
+    document.getElementById('coupon-input').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('apply-coupon-btn').click(); }
+    });
+})();
+</script>
+{% endblock %}

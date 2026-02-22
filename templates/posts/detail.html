@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} — {{ site.site_name }}{% endblock %}
+{% block meta_description %}{{ post.content|truncatewords:25 }}{% endblock %}
+
+{% block content %}
+<article class="section container post-detail">
+
+  <p class="post-detail__meta">
+    <a href="/novedades/">Novedades</a> &nbsp;/&nbsp; {{ post.created_at|date:"d \d\e F, Y" }}
+  </p>
+
+  <h1 class="post-detail__title">{{ post.title }}</h1>
+
+  {% if post.image %}
+  <img src="{{ post.image.url }}" alt="{{ post.title }}" class="post-detail__image">
+  {% endif %}
+
+  <div class="post-detail__content">
+    {{ post.content }}
+  </div>
+
+  <hr class="post-detail__divider">
+
+  <div class="post-detail__actions">
+    <a href="/novedades/" class="post-detail__back">
+      ← Ver todas las novedades
+    </a>
+    <a href="{% url 'booking:step1' %}" class="btn btn-primary">
+      {{ site.booking_cta_text }}
+    </a>
+  </div>
+
+</article>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="section container dashboard-form-page dashboard-form-page--wide dashboard-form-page--feature">
+  <div class="dashboard-form-header">
+    <a href="{% url 'dashboard:index' %}" class="dashboard-back-link">&larr; Volver al panel</a>
+    <h1 class="section-title dashboard-form-title">{{ title }}</h1>
+    <p class="section-subtitle dashboard-form-subtitle">Configura una versión genérica, elegante y editable del bloque de presentación.</p>
+  </div>
+
+  <div class="dashboard-feature-grid">
+    <div class="dashboard-form-card">
+      <form method="post" enctype="multipart/form-data" class="dashboard-form dashboard-form--two-cols">
+        {% csrf_token %}
+        {% for field in form %}
+        <div
+          class="dashboard-form-row{% if field.name == 'content' or field.name == 'image' or field.name == 'is_active' %} dashboard-form-row--full{% endif %}{% if field.field.widget.input_type == 'checkbox' %} dashboard-form-row--toggle{% endif %}">
+          {% if field.field.widget.input_type == 'checkbox' %}
+          <div class="dashboard-form-toggle">
+            {{ field }}
+            <label for="{{ field.id_for_label }}" class="dashboard-form-label dashboard-form-label--inline">
+              {{ field.label }}{% if field.field.required %} *{% endif %}
+            </label>
+          </div>
+          {% else %}
+          <label for="{{ field.id_for_label }}" class="dashboard-form-label">
+            {{ field.label }}{% if field.field.required %} *{% endif %}
+          </label>
+          {{ field }}
+          {% endif %}
+          {% if field.help_text %}
+          <small class="dashboard-form-help">{{ field.help_text }}</small>
+          {% endif %}
+          {% for error in field.errors %}
+          <small class="dashboard-form-error">{{ error }}</small>
+          {% endfor %}
+        </div>
+        {% endfor %}
+
+        <div class="dashboard-form-actions dashboard-form-row--full">
+          <button type="submit" class="btn btn-primary">Guardar sección</button>
+          <a href="{% url 'dashboard:index' %}" class="btn dashboard-btn-cancel">Cancelar</a>
+        </div>
+      </form>
+    </div>
+
+    <aside class="dashboard-about-preview" aria-label="Vista previa de sección Sobre mí">
+      <div class="dashboard-about-preview__avatar">
+        {% if about.image %}
+        <img src="{{ about.image.url }}" alt="Vista previa {{ site.site_name }}">
+        {% else %}
+        <span>{{ site.site_name|first|upper }}</span>
+        {% endif %}
+      </div>
+      <p class="dashboard-about-preview__tag">Vista previa</p>
+      <h3>{{ about.title|default:"Sobre mí" }}</h3>
+      <p>{{ about.content|default:"Agrega una descripción para esta sección desde el formulario."|truncatewords:45 }}</p>
+      <div class="dashboard-about-preview__chips">
+        {% if about.social_link_1_label and about.social_link_1_url %}
+        <span>{{ about.social_link_1_label }}</span>
+        {% endif %}
+        {% if about.social_link_2_label and about.social_link_2_url %}
+        <span>{{ about.social_link_2_label }}</span>
+        {% endif %}
+        {% if about.social_link_3_label and about.social_link_3_url %}
+        <span>{{ about.social_link_3_label }}</span>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

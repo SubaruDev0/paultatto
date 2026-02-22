@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}{{ title }} — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="section container dashboard-form-page dashboard-form-page--wide">
+  <div class="dashboard-form-header">
+    <a href="{% url 'dashboard:index' %}" class="dashboard-back-link">&larr; Volver al panel</a>
+    <h1 class="section-title dashboard-form-title">{{ title }}</h1>
+  </div>
+
+  <div class="dashboard-form-card">
+    <form method="post" enctype="multipart/form-data" class="dashboard-form dashboard-form--two-cols" id="service-form">
+      {% csrf_token %}
+      {% for field in form %}
+      <div
+        class="dashboard-form-row{% if field.name == 'description' or field.name == 'image' or field.name == 'is_active' or field.name == 'is_featured' %} dashboard-form-row--full{% endif %}{% if field.field.widget.input_type == 'checkbox' %} dashboard-form-row--toggle{% endif %}">
+        {% if field.field.widget.input_type == 'checkbox' %}
+        <div class="dashboard-form-toggle">
+          {{ field }}
+          <label for="{{ field.id_for_label }}" class="dashboard-form-label dashboard-form-label--inline">
+            {{ field.label }}{% if field.field.required %} *{% endif %}
+          </label>
+        </div>
+        {% else %}
+        <label for="{{ field.id_for_label }}" class="dashboard-form-label">
+          {{ field.label }}{% if field.field.required %} *{% endif %}
+        </label>
+        {{ field }}
+        {% endif %}
+        {% if field.help_text %}
+        <small class="dashboard-form-help">{{ field.help_text }}</small>
+        {% endif %}
+        {% for error in field.errors %}
+        <small class="dashboard-form-error">{{ error }}</small>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      <div class="dashboard-form-actions dashboard-form-row--full">
+        <button type="submit" class="btn btn-primary">{{ action }} Servicio</button>
+        <a href="{% url 'dashboard:index' %}" class="btn dashboard-btn-cancel">Cancelar</a>
+      </div>
+    </form>
+  </div>
+
+  {% if servicio %}
+  <div class="dashboard-rules-section">
+    <div class="dashboard-rules-header">
+      <h2>Precios por rango de fecha</h2>
+      <a href="{% url 'dashboard:precio_fecha_create' servicio.pk %}" class="btn btn-primary btn-sm">+ Agregar regla</a>
+    </div>
+
+    {% if price_rules %}
+    <div class="dashboard-rules-card">
+      <table class="dashboard-rules-table">
+        <thead>
+          <tr>
+            <th>Etiqueta</th>
+            <th>Desde</th>
+            <th>Hasta</th>
+            <th>Precio</th>
+            <th class="dashboard-rules-table__actions">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rule in price_rules %}
+          <tr>
+            <td>{{ rule.label }}</td>
+            <td>{{ rule.date_from|date:"d M Y" }}</td>
+            <td>{{ rule.date_to|date:"d M Y" }}</td>
+            <td>{{ rule.price|currency_clp }}</td>
+            <td class="dashboard-rules-table__actions">
+              <form action="{% url 'dashboard:precio_fecha_delete' rule.pk %}" method="post"
+                onsubmit="return confirm('¿Eliminar esta regla?')">
+                {% csrf_token %}
+                <button type="submit" class="dashboard-rules-delete">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="dashboard-rules-empty">
+      <p>Sin reglas de precio por fecha.</p>
+      <small>Si no hay reglas, se usará el precio base del servicio.</small>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  ; (function () {
+    const nameField = document.getElementById('{{ form.name.id_for_label }}');
+    const slugField = document.getElementById('{{ form.slug.id_for_label }}');
+
+    if (!nameField || !slugField) return;
+
+    function slugify(text) {
+      return text
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+    }
+
+    function syncSlug() {
+      slugField.value = slugify(nameField.value);
+    }
+
+    nameField.addEventListener('input', syncSlug);
+    nameField.addEventListener('blur', syncSlug);
+    syncSlug();
+  })();
+</script>
+{% endblock %}

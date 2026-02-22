@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} — {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="section container dashboard-form-page">
+  <div class="dashboard-form-header">
+    <a href="{% url 'dashboard:index' %}" class="dashboard-back-link">&larr; Volver al panel</a>
+    <h1 class="section-title dashboard-form-title">{{ title }}</h1>
+  </div>
+
+  <div class="dashboard-form-card">
+    <form method="post" class="dashboard-form dashboard-form--two-cols" id="coupon-form"
+      data-max-service-price="{{ max_service_price|default:0|floatformat:0 }}">
+      {% csrf_token %}
+      {% for field in form %}
+      <div
+        class="dashboard-form-row{% if field.name == 'code' or field.name == 'is_active' %} dashboard-form-row--full{% endif %}{% if field.field.widget.input_type == 'checkbox' %} dashboard-form-row--toggle{% endif %}">
+        {% if field.field.widget.input_type == 'checkbox' %}
+        <div class="dashboard-form-toggle">
+          {{ field }}
+          <label for="{{ field.id_for_label }}" class="dashboard-form-label dashboard-form-label--inline">
+            {{ field.label }}{% if field.field.required %} *{% endif %}
+          </label>
+        </div>
+        {% else %}
+        <label for="{{ field.id_for_label }}" class="dashboard-form-label">
+          {{ field.label }}{% if field.field.required %} *{% endif %}
+        </label>
+        {{ field }}
+        {% endif %}
+        {% if field.name == 'value' %}
+        <small class="dashboard-form-help" id="coupon-value-hint"></small>
+        {% endif %}
+        {% if field.help_text %}
+        <small class="dashboard-form-help">{{ field.help_text }}</small>
+        {% endif %}
+        {% for error in field.errors %}
+        <small class="dashboard-form-error">{{ error }}</small>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      <div class="dashboard-form-actions dashboard-form-row--full">
+        <button type="submit" class="btn btn-primary">{{ action }} Cupón</button>
+        <a href="{% url 'dashboard:index' %}" class="btn dashboard-btn-cancel">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  ; (function () {
+    const form = document.getElementById('coupon-form');
+    if (!form) return;
+
+    const discountTypeField = document.getElementById('{{ form.discount_type.id_for_label }}');
+    const valueField = document.getElementById('{{ form.value.id_for_label }}');
+    const hintEl = document.getElementById('coupon-value-hint');
+
+    if (!discountTypeField || !valueField || !hintEl) return;
+
+    const serviceMax = Number.parseInt(form.dataset.maxServicePrice || '0', 10) || 0;
+
+    const formatCLP = (amount) => '$' + amount.toLocaleString('es-CL');
+
+    function updateValueField() {
+      const discountType = discountTypeField.value;
+
+      if (discountType === 'percent') {
+        valueField.placeholder = 'Introduce el % de descuento';
+        valueField.max = '100';
+        valueField.min = '1';
+        valueField.step = '1';
+        hintEl.textContent = 'Máximo permitido: 100%.';
+        return;
+      }
+
+      valueField.placeholder = 'Introduce el valor de descuento';
+      valueField.min = '1';
+      valueField.step = '1';
+
+      if (serviceMax > 0) {
+        valueField.max = String(serviceMax);
+        hintEl.textContent = 'Máximo permitido: ' + formatCLP(serviceMax) + ' (precio base del servicio).';
+      } else {
+        valueField.removeAttribute('max');
+        hintEl.textContent = 'Primero crea un servicio para tener límite automático en valor.';
+      }
+    }
+
+    discountTypeField.addEventListener('change', updateValueField);
+    updateValueField();
+  })();
+</script>
+{% endblock %}
