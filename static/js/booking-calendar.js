@@ -13,7 +13,6 @@
     const slotsGrid = document.getElementById('slots-grid');
     const slotsHint = document.getElementById('slots-hint');
     const confirmBtn = document.getElementById('confirm-slot-btn');
-    const bookingPriceValue = document.getElementById('booking-price-value');
 
     if (!calGrid) return;
 
@@ -90,9 +89,6 @@
             .then(r => r.json())
             .then(data => {
                 slotsGrid.innerHTML = '';
-                if (bookingPriceValue && typeof data.price_for_date === 'number') {
-                    bookingPriceValue.textContent = formatCLP(data.price_for_date);
-                }
                 if (!data.slots || data.slots.length === 0) {
                     slotsGrid.innerHTML = '<p style="color:var(--color-text-muted);font-size:.85rem;">No hay horarios disponibles para esta fecha.</p>';
                     return;
@@ -109,10 +105,6 @@
             .catch(() => {
                 slotsGrid.innerHTML = '<p style="color:var(--color-error);font-size:.85rem;">Error al cargar horarios. Intenta de nuevo.</p>';
             });
-    }
-
-    function formatCLP(amount) {
-        return '$' + parseInt(amount, 10).toLocaleString('es-CL');
     }
 
     function selectSlot(slot, btn) {

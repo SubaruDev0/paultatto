@@ -31,6 +31,29 @@ class Appointment(TimeStampedModel):
     client_name = models.CharField(max_length=150, verbose_name='Nombre del cliente')
     client_phone = models.CharField(max_length=30, verbose_name='Teléfono')
     client_email = models.EmailField(blank=True, default='', verbose_name='Correo electrónico (opcional)')
+    tattoo_idea = models.TextField(
+        blank=True,
+        default='',
+        verbose_name='Idea / diseño del tatuaje',
+    )
+    tattoo_size_cm = models.CharField(
+        max_length=80,
+        blank=True,
+        default='',
+        verbose_name='Tamaño aproximado (centímetros)',
+    )
+    tattoo_zone = models.CharField(
+        max_length=120,
+        blank=True,
+        default='',
+        verbose_name='Zona del cuerpo',
+    )
+    reference_image = models.ImageField(
+        upload_to='booking/references/',
+        blank=True,
+        null=True,
+        verbose_name='Imagen de referencia',
+    )
     notes = models.TextField(blank=True, default='', verbose_name='Notas del cliente')
 
     # Precio efectivo y cupón aplicado

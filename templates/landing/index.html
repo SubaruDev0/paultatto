@@ -18,7 +18,8 @@
     {% endif %}
 
     <div class="hero-content container">
-        <div class="hero-text" data-animate="fade-up">
+        <div class="hero-main" data-animate="fade-up">
+            <p class="hero-kicker">Estudio en {{ site.city|default:"Concepción" }}</p>
             {% if hero %}
             <h1 class="hero-title">{{ hero.title|default:site.hero_title|default:site.site_name }}</h1>
             <p class="hero-subtitle">{{ hero.subtitle|default:site.hero_subtitle|default:site.tagline }}</p>
@@ -39,24 +40,27 @@
                         <path d="M5 12h14M12 5l7 7-7 7" />
                     </svg>
                 </a>
-                <a href="#servicios" class="btn btn-outline btn-lg">Ver servicios</a>
+                <a href="{% url 'posts:list' %}" class="btn btn-outline btn-lg">Ver galería</a>
             </div>
+
+            <ul class="hero-highlights">
+                <li>Diseños personalizados para cada cliente</li>
+                <li>Sesiones planificadas por zona y estilo</li>
+                <li>Atención directa por WhatsApp y correo</li>
+            </ul>
         </div>
 
-        <div class="hero-stats" data-animate="fade-up" data-delay="200">
-            <div class="stat-card">
-                <span class="stat-number">{{ stats_clients }}</span>
-                <span class="stat-label">Clientes reales</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-number">{{ stats_services }}</span>
-                <span class="stat-label">Servicios activos</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-number">{{ stats_bookings }}</span>
-                <span class="stat-label">Reservas totales</span>
-            </div>
-        </div>
+        <aside class="hero-brief" data-animate="fade-left" data-delay="160">
+            <p class="hero-brief__eyebrow">Antes de reservar</p>
+            <h2 class="hero-brief__title">Lo que necesito para cotizarte bien</h2>
+            <ol class="hero-brief__steps">
+                <li><strong>Cuéntame la idea</strong> o estilo que quieres tatuar.</li>
+                <li><strong>Indica tamaño en centímetros</strong> para estimar la sesión.</li>
+                <li><strong>Envía zona e imagen de referencia</strong> para afinar propuesta.</li>
+            </ol>
+            <p class="hero-brief__note">Cada proyecto se valora de forma personalizada con Maykol según complejidad y detalles.</p>
+            <a href="{% url 'booking:step1' %}" class="btn btn-outline btn-block">Iniciar solicitud</a>
+        </aside>
     </div>
 
     <div class="hero-scroll-indicator">
@@ -72,10 +76,9 @@
 <section class="section" id="servicios">
     <div class="container">
         <div class="section-header" data-animate="fade-up">
-            <span class="section-tag">Servicios</span>
-            <h2 class="section-title">Lo que ofrezco</h2>
-            <p class="section-subtitle">Cada servicio está pensado para realzar tu belleza natural con técnica y
-                dedicación.</p>
+            <span class="section-tag">Sesiones</span>
+            <h2 class="section-title">Opciones de tatuaje</h2>
+            <p class="section-subtitle">Elige el tipo de sesión que más se acerca a tu idea. El valor se define en conversación directa con Maykol.</p>
         </div>
 
         {% if services %}
@@ -101,9 +104,9 @@
                         {% endif %}
                         <div class="service-card__meta">
                             <span class="service-duration">⏱ {{ service.duration_minutes }} min</span>
-                            <span class="service-price">{{ service.price|currency_clp }}</span>
+                            <span class="service-note">Valor a conversar</span>
                         </div>
-                        <span class="btn btn-primary btn-sm service-book-btn">Agendar</span>
+                        <span class="btn btn-primary btn-sm service-book-btn">Reservar</span>
                     </div>
                 </a>
             </article>
@@ -173,8 +176,61 @@
                 <div class="about-actions">
                     <a href="{% whatsapp_link %}?text=Hola {{ site.site_name }}, me gustaría más información."
                         class="btn btn-primary" target="_blank" rel="noopener" id="about-whatsapp-btn">
-                        Escribir por WhatsApp
+                        Pedir cotización por WhatsApp
                     </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECCIÓN UBICACIÓN #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{% if site.map_embed_url or site.address or site.city %}
+<section class="section section--location" id="ubicacion">
+    <div class="container">
+        <div class="section-header" data-animate="fade-up">
+            <span class="section-tag">Ubicación</span>
+            <h2 class="section-title">Zona de trabajo</h2>
+            <p class="section-subtitle">Atención en estudio, en {{ site.map_label|default:site.city|default:"Concepción" }}.</p>
+        </div>
+
+        <div class="location-grid">
+            <article class="location-info" data-animate="fade-right">
+                <h3 class="location-info__title">Datos de contacto</h3>
+                <ul class="location-info__list">
+                    {% if site.address %}
+                    <li><strong>Dirección:</strong> {{ site.address }}</li>
+                    {% endif %}
+                    {% if site.phone %}
+                    <li><strong>Teléfono:</strong> <a href="tel:{{ site.phone }}">{{ site.phone }}</a></li>
+                    {% endif %}
+                    {% if site.email %}
+                    <li><strong>Email:</strong> <a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+                    {% endif %}
+                    {% if site.instagram_url %}
+                    <li><strong>Instagram:</strong> <a href="{{ site.instagram_url }}" target="_blank" rel="noopener">Ver perfil</a></li>
+                    {% endif %}
+                </ul>
+                <p class="location-info__note">Envía tu diseño, tamaño en centímetros y zona a tatuar para una evaluación rápida.</p>
+                <a href="{% url 'booking:step1' %}" class="btn btn-primary">Reservar una sesión</a>
+            </article>
+
+            <div class="location-map" data-animate="fade-left">
+                {% if site.map_embed_url %}
+                <iframe
+                    src="{{ site.map_embed_url }}"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen
+                    title="Mapa de ubicación de {{ site.site_name }}">
+                </iframe>
+                {% else %}
+                <div class="location-map__fallback">
+                    <p>Agrega una URL embebida de Google Maps para mostrar el mapa aquí.</p>
                 </div>
                 {% endif %}
             </div>
@@ -191,7 +247,7 @@
     <div class="container">
         <div class="section-header" data-animate="fade-up">
             <span class="section-tag">Portfolio</span>
-            <h2 class="section-title">Mi trabajo</h2>
+            <h2 class="section-title">Trabajos recientes</h2>
         </div>
         <div class="gallery-grid">
             {% for image in gallery %}
@@ -207,15 +263,15 @@
 {% endif %}
 
 {# ══════════════════════════════════════════════════════════════════════════ #}
-{# SECCIÓN DE NOVEDADES (POSTS) #}
+{# SECCIÓN DE GALERÍA CON DESCRIPCIÓN (POSTS) #}
 {# ══════════════════════════════════════════════════════════════════════════ #}
 {% if latest_posts %}
-<section class="section" id="novedades">
+<section class="section" id="galeria-publicaciones">
     <div class="container">
         <div class="section-header" data-animate="fade-up">
-            <span class="section-tag">Novedades</span>
-            <h2 class="section-title">Últimas noticias</h2>
-            <p class="section-subtitle">Mantente al tanto de nuestros consejos y actualizaciones.</p>
+            <span class="section-tag">Galería</span>
+            <h2 class="section-title">Trabajos con breve descripción</h2>
+            <p class="section-subtitle">Aquí subo tatuajes recientes y explico cada trabajo en pocas líneas.</p>
         </div>
 
         <div class="news-grid">
@@ -236,7 +292,7 @@
                         <a href="{% url 'posts:detail' post.pk %}">{{ post.title }}</a>
                     </h3>
                     <p class="news-card__excerpt">{{ post.content|truncatewords:25 }}</p>
-                    <a href="{% url 'posts:detail' post.pk %}" class="news-card__cta">Leer más →</a>
+                    <a href="{% url 'posts:detail' post.pk %}" class="news-card__cta">Ver trabajo →</a>
                 </div>
             </article>
             {% endfor %}
@@ -254,8 +310,8 @@
 <section class="cta-section" id="agendar">
     <div class="container">
         <div class="cta-content" data-animate="fade-up">
-            <h2 class="cta-title">¿Listo para tu transformación?</h2>
-            <p class="cta-subtitle">Agenda tu hora en minutos. Fácil, rápido y sin complicaciones.</p>
+            <h2 class="cta-title">¿Listo para tu próximo tatuaje?</h2>
+            <p class="cta-subtitle">Sube tu referencia, elige fecha y recibe respuesta personalizada en poco tiempo.</p>
             <a href="{% url 'booking:step1' %}" class="btn btn-primary btn-xl" id="cta-main-booking-btn">
                 {{ site.booking_cta_text }}
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"

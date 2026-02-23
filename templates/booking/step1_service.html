@@ -25,8 +25,8 @@
         </div>
 
         <div class="booking-header">
-            <h1 class="booking-title">Selecciona un servicio</h1>
-            <p class="booking-subtitle">Elige el servicio que quieres agendar</p>
+            <h1 class="booking-title">Elige tu tipo de sesión</h1>
+            <p class="booking-subtitle">Selecciona el formato que más se parece a tu idea y luego define fecha y detalles.</p>
         </div>
 
         {% if services %}
@@ -48,7 +48,7 @@
                     {% endif %}
                     <div class="bsc-meta">
                         <span class="bsc-duration">⏱ {{ service.duration_minutes }} min</span>
-                        <span class="bsc-price">{{ service.price|currency_clp }}</span>
+                        <span class="bsc-price">Valor a conversar</span>
                     </div>
                 </div>
                 <div class="bsc-arrow">→</div>

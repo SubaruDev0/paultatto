@@ -16,7 +16,10 @@ class SiteConfigurationAdmin(admin.ModelAdmin):
             'fields': ('logo', 'favicon', 'og_image'),
         }),
         ('📞 Contactoo', {
-            'fields': ('email', 'phone', 'whatsapp_number', 'address'),
+            'fields': (
+                'email', 'booking_notification_email', 'phone', 'whatsapp_number', 'address',
+                'map_label', 'map_embed_url',
+            ),
         }),
         ('📱 Redes Sociales', {
             'fields': ('instagram_url', 'tiktok_url', 'facebook_url'),

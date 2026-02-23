@@ -24,7 +24,7 @@ class PostForm(forms.ModelForm):
         model = Post
         fields = ['title', 'content', 'image', 'is_published']
         widgets = {
-            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. Novedades de Marzo'}),
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. Galería de marzo'}),
             'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 5}),
             'image': forms.ClearableFileInput(attrs={'class': 'form-control-file'}),
             'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),

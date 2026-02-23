@@ -83,6 +83,25 @@ class SiteConfiguration(SingletonModel):
         help_text='Formato internacional: +56912345678',
     )
     address = models.CharField(max_length=200, blank=True, default='', verbose_name='Dirección')
+    map_embed_url = models.URLField(
+        blank=True,
+        default='',
+        verbose_name='URL mapa embebido',
+        help_text='Pega la URL embebida de Google Maps para mostrar la ubicación en la landing.',
+    )
+    map_label = models.CharField(
+        max_length=160,
+        blank=True,
+        default='',
+        verbose_name='Etiqueta de ubicación',
+        help_text='Ej: San Pedro de la Paz, Concepción',
+    )
+    booking_notification_email = models.EmailField(
+        blank=True,
+        default='',
+        verbose_name='Correo de notificación de reservas',
+        help_text='Si se deja vacío, se usa el correo de contacto.',
+    )
 
     # -------------------------------------------------------------------------
     # Redes sociales

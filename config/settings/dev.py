@@ -35,8 +35,8 @@ except Exception as e:
     print(f"⚠️  AVISO: Error cargando DB desde .env, usando SQLite. Error: {e}")
 
 
-# Correo electrónico — print to console instead of sending
-EMAIL_BACKEND = 'django.core.mail.backends.console.Correo electrónicoBackend'
+# Correo electrónico
+# Se toma desde .env (en base.py); si no se define, cae en console backend.
 
 # Django Debug Toolbar (opcional — instalar por separado)
 # INSTALLED_APPS += ['debug_toolbar']

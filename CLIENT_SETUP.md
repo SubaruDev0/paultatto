@@ -49,6 +49,7 @@ A continuación indico dónde están los datos que comúnmente cambian por clien
   - `DASHBOARD_PASSWORD` — contraseña para el `/dashboard/` (por defecto `admin123`)
   - `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` — credenciales de la base de datos PostgreSQL
   - `DEFAULT_FROM_EMAIL` — email desde el cual se envían correos
+  - `BOOKING_NOTIFICATION_EMAIL` — correo que recibirá avisos de nuevas reservas (fallback si no está configurado en branding)
 
 2) Configuraciones de Django — `config/settings/base.py` (y `dev.py`/`prod.py`)
 - `LANGUAGE_CODE` — idioma por defecto (ej. `es-cl`) si necesitas cambiar idioma
@@ -60,6 +61,7 @@ A continuación indico dónde están los datos que comúnmente cambian por clien
 
 3) Branding (logos, nombre, contacto)
 - Carpeta y modelos: `apps/branding/models.py` (revisa este archivo para campos disponibles: nombre de empresa, logo, eslogan, redes sociales, teléfono)
+- También incluye campos de ubicación y contacto para reservas: `map_embed_url`, `map_label`, `booking_notification_email`
 - Admin: `apps/branding/admin.py` para ver cómo se registran
 - Imágenes estáticas: `static/img/` (ej. `logo.png`) — reemplaza con los logos del cliente
 - Plantillas que muestran la información: `templates/base.html` y otras (buscar `site_config` en templates)
@@ -84,7 +86,8 @@ A continuación indico dónde están los datos que comúnmente cambian por clien
 
 8) Emails y notificaciones
 - Revisa `apps/core` o cualquier `emails.py`/`tasks.py` donde se definan plantillas de correo
-- Configuración de SMTP se gestiona desde variables de entorno o `settings` (no encontrar SMTP aquí requiere agregarlo)
+- Flujo actual: al crear una reserva se envía correo al tatuador y al cliente (`apps/booking/emails.py`)
+- Configuración de SMTP se gestiona desde `.env` (`EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`)
 
 9) Integraciones externas
 - Busca en el código referencias a claves de API (Google Maps, pasarelas de pago, servicios de email). Estas deberían configurarse por cliente en `.env`.
@@ -312,6 +315,15 @@ Recomendación: implementar primero el flujo con un solo proveedor (Webpay) y de
 - `python3 manage.py createsuperuser` — crear usuario admin
 - `python3 manage.py runserver` — levantar servidor de desarrollo
 - `python3 manage.py check` — ejecutar chequeos de configuración
+
+### Crear base PostgreSQL desde `.env` (ejemplo)
+
+```bash
+source .env
+PGPASSWORD="$DB_PASSWORD" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d postgres \
+  -c "SELECT 1 FROM pg_database WHERE datname = '$DB_NAME';"
+PGPASSWORD="$DB_PASSWORD" createdb -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" "$DB_NAME"
+```
 
 ## Puntos a revisar por cliente (resumen rápido de cambios)
 1. Credenciales y entorno: `.env` (SECRET_KEY, DB_*, DEFAULT_FROM_EMAIL, ALLOWED_HOSTS)

@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 
-{% block title %}Novedades — {{ site.site_name }}{% endblock %}
+{% block title %}Galería — {{ site.site_name }}{% endblock %}
 
 {% block content %}
 <section class="section container posts-page">
 
   <div class="section-header align-center posts-page__header">
-    <h1 class="section-title">Novedades</h1>
-    <p class="section-subtitle">Noticias, tips y lo último de {{ site.site_name }}</p>
+    <h1 class="section-title">Galería</h1>
+    <p class="section-subtitle">Aquí te muestro tatuajes recientes con una breve descripción de cada pieza.</p>
   </div>
 
   {% if posts %}
@@ -29,7 +29,7 @@
           <a href="{% url 'posts:detail' post.pk %}">{{ post.title }}</a>
         </h2>
         <p class="news-card__excerpt">{{ post.content|truncatewords:22 }}</p>
-        <a href="{% url 'posts:detail' post.pk %}" class="news-card__cta">Leer más →</a>
+        <a href="{% url 'posts:detail' post.pk %}" class="news-card__cta">Ver trabajo →</a>
       </div>
     </article>
     {% endfor %}
@@ -55,7 +55,7 @@
       <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5Z" />
       <polyline points="14 2 14 8 20 8" />
     </svg>
-    <p style="font-size: 1.05rem;">Aún no hay novedades publicadas.</p>
+    <p style="font-size: 1.05rem;">Aún no hay trabajos publicados en la galería.</p>
     <a href="/" class="posts-empty__link">← Volver al inicio</a>
   </div>
   {% endif %}

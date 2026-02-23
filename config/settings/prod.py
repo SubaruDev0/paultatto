@@ -22,7 +22,7 @@ CSRF_COOKIE_SECURE = True
 # ---------------------------------------------------------------------------
 # Correo electrónico — configure via env in production
 # ---------------------------------------------------------------------------
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.Correo electrónicoBackend'
+EMAIL_BACKEND = env('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')  # noqa: F405
 EMAIL_HOST = env('EMAIL_HOST', default='smtp.gmail.com')          # noqa: F405
 EMAIL_PORT = env.int('EMAIL_PORT', default=587)                   # noqa: F405
 EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)           # noqa: F405

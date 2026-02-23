@@ -7,7 +7,7 @@
 <article class="section container post-detail">
 
   <p class="post-detail__meta">
-    <a href="/novedades/">Novedades</a> &nbsp;/&nbsp; {{ post.created_at|date:"d \d\e F, Y" }}
+    <a href="{% url 'posts:list' %}">Galería</a> &nbsp;/&nbsp; {{ post.created_at|date:"d \d\e F, Y" }}
   </p>
 
   <h1 class="post-detail__title">{{ post.title }}</h1>
@@ -23,8 +23,8 @@
   <hr class="post-detail__divider">
 
   <div class="post-detail__actions">
-    <a href="/novedades/" class="post-detail__back">
-      ← Ver todas las novedades
+    <a href="{% url 'posts:list' %}" class="post-detail__back">
+      ← Ver toda la galería
     </a>
     <a href="{% url 'booking:step1' %}" class="btn btn-primary">
       {{ site.booking_cta_text }}

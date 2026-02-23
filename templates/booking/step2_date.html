@@ -70,7 +70,7 @@
 
         <div class="booking-header">
             <h1 class="booking-title">Elige una fecha</h1>
-            <p class="booking-subtitle">Selecciona un día y horario disponible para tu reserva.</p>
+            <p class="booking-subtitle">Selecciona un día y horario disponible para revisar tu propuesta de tatuaje.</p>
             <div class="booking-service-summary">
                 <div class="booking-service-summary-thumb">
                     {% if service.image %}
@@ -81,10 +81,8 @@
                 </div>
                 <div class="booking-service-summary-content">
                     <p class="booking-service-summary-name">{{ service.name }}</p>
-                    <p class="booking-service-summary-meta">
-                        {{ service.duration_minutes }} min ·
-                        <strong id="booking-price-value" class="booking-service-summary-price">{{ initial_price|currency_clp }}</strong>
-                    </p>
+                    <p class="booking-service-summary-meta">{{ service.duration_minutes }} min</p>
+                    <p class="booking-service-summary-note">Valor final a conversar con Maykol según diseño y zona.</p>
                 </div>
             </div>
             {% if service.description %}

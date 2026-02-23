@@ -63,9 +63,10 @@
 
       {# Navegación escritorio #}
       <ul class="navbar-nav" role="list">
-        <li><a href="/#servicios" class="nav-link">Servicios</a></li>
+        <li><a href="/#servicios" class="nav-link">Sesión</a></li>
+        <li><a href="/#ubicacion" class="nav-link">Ubicación</a></li>
         <li><a href="/#sobre-mi" class="nav-link">Sobre mí</a></li>
-        <li><a href="/novedades/" class="nav-link">Novedades</a></li>
+        <li><a href="{% url 'posts:list' %}" class="nav-link">Galería</a></li>
         <li><a href="{% url 'booking:step1' %}" class="btn btn-primary nav-cta" id="nav-booking-btn">{{ site.booking_cta_text }}</a></li>
       </ul>
 
@@ -86,9 +87,10 @@
     {# Menú móvil #}
     <div class="mobile-menu" id="mobile-menu" aria-hidden="true" role="dialog">
       <ul role="list">
-        <li><a href="/#servicios" class="mobile-nav-link">Servicios</a></li>
+        <li><a href="/#servicios" class="mobile-nav-link">Sesión</a></li>
+        <li><a href="/#ubicacion" class="mobile-nav-link">Ubicación</a></li>
         <li><a href="/#sobre-mi" class="mobile-nav-link">Sobre mí</a></li>
-        <li><a href="/novedades/" class="mobile-nav-link">Novedades</a></li>
+        <li><a href="{% url 'posts:list' %}" class="mobile-nav-link">Galería</a></li>
         <li><a href="{% url 'booking:step1' %}" class="btn btn-primary btn-block">{{ site.booking_cta_text }}</a></li>
       </ul>
     </div>
@@ -131,11 +133,12 @@
 
         {# Enlaces de interés #}
         <div class="footer-links">
-          <h4 class="footer-heading">Enlaces</h4>
+          <h4 class="footer-heading">Enlace</h4>
           <ul role="list">
-            <li><a href="/#servicios">Servicios</a></li>
+            <li><a href="/#servicios">Sesión</a></li>
+            <li><a href="/#ubicacion">Ubicación</a></li>
             <li><a href="/#sobre-mi">Sobre mí</a></li>
-            <li><a href="/novedades/">Novedades</a></li>
+            <li><a href="{% url 'posts:list' %}">Galería</a></li>
             <li><a href="{% url 'booking:step1' %}">{{ site.booking_cta_text }}</a></li>
           </ul>
         </div>
@@ -153,7 +156,7 @@
         {# Columna Redes Sociales #}
         {% if site.instagram_url or site.tiktok_url or site.facebook_url %}
         <div class="footer-social">
-          <h4 class="footer-heading">Redes sociales</h4>
+          <h4 class="footer-heading">Red social</h4>
           <div class="social-links">
             {% if site.instagram_url %}
               <a href="{{ site.instagram_url }}" target="_blank" rel="noopener" class="social-link" aria-label="Instagram">

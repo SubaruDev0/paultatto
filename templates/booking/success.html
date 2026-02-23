@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static core_tags %}
-{% block title %}¡Cita confirmada! — {{ site.site_name }}{% endblock %}
+{% block title %}¡Solicitud enviada! — {{ site.site_name }}{% endblock %}
 
 {% block content %}
 <div class="booking-wrapper">
@@ -15,8 +15,8 @@
                 </svg>
             </div>
 
-            <h1 class="success-title">¡Cita confirmada!</h1>
-            <p class="success-subtitle">Te esperamos. Cualquier cambio puedes contactarme directamente.</p>
+            <h1 class="success-title">¡Solicitud enviada!</h1>
+            <p class="success-subtitle">Ya recibimos tu propuesta. Maykol revisará tu idea y te responderá por correo o WhatsApp.</p>
 
             <div class="confirmation-details">
                 <div class="conf-code">
@@ -37,6 +37,18 @@
                         <dd>{{ appointment.start_time }} – {{ appointment.end_time }}</dd>
                     </div>
                     <div class="conf-item">
+                        <dt>Zona</dt>
+                        <dd>{{ appointment.tattoo_zone|default:"No informada" }}</dd>
+                    </div>
+                    <div class="conf-item">
+                        <dt>Tamaño</dt>
+                        <dd>{{ appointment.tattoo_size_cm|default:"No informado" }}</dd>
+                    </div>
+                    <div class="conf-item">
+                        <dt>Valor</dt>
+                        <dd>A conversar directamente</dd>
+                    </div>
+                    <div class="conf-item">
                         <dt>Nombre</dt>
                         <dd>{{ appointment.client_name }}</dd>
                     </div>
@@ -47,7 +59,7 @@
                 {% if site.whatsapp_number %}
                 <a href="{% whatsapp_link %}?text=Hola {{ site.site_name }}, acabo de agendar una cita ({{ appointment.confirmation_code }}) para el {{ appointment.date }} a las {{ appointment.start_time }}."
                     class="btn btn-whatsapp" target="_blank" rel="noopener" id="success-whatsapp-btn">
-                    Confirmar por WhatsApp
+                    Hablar por WhatsApp
                 </a>
                 {% endif %}
                 <a href="/" class="btn btn-outline">Volver al inicio</a>

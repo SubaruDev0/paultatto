@@ -18,16 +18,16 @@ class ThemeConfiguration(SingletonModel):
     # Colores de marca
     # -------------------------------------------------------------------------
     color_primary = ColorField(
-        default='#C9A96E',
+        default='#FF1F76',
         verbose_name='Color primario (brand)',
         help_text='Color principal de la marca. Se usa en botones, acentos y highlights.',
     )
     color_secondary = ColorField(
-        default='#8B6B3D',
+        default='#0FC8C6',
         verbose_name='Color secundario',
     )
     color_accent = ColorField(
-        default='#E8C99A',
+        default='#FF7CAB',
         verbose_name='Color acento (highlights suaves)',
     )
 
@@ -35,19 +35,19 @@ class ThemeConfiguration(SingletonModel):
     # Fondos
     # -------------------------------------------------------------------------
     color_bg = ColorField(
-        default='#0A0A0A',
+        default='#040407',
         verbose_name='Fondo principal',
     )
     color_bg_alt = ColorField(
-        default='#111111',
+        default='#0B0B12',
         verbose_name='Fondo alternativo (secciones)',
     )
     color_surface = ColorField(
-        default='#1A1A1A',
+        default='#151520',
         verbose_name='Superficie (cards, modales)',
     )
     color_surface_hover = ColorField(
-        default='#222222',
+        default='#1F1F2F',
         verbose_name='Superficie — estado hover',
     )
 
@@ -55,11 +55,11 @@ class ThemeConfiguration(SingletonModel):
     # Texto
     # -------------------------------------------------------------------------
     color_text = ColorField(
-        default='#F5F5F0',
+        default='#F7F5FF',
         verbose_name='Textoo principal',
     )
     color_text_muted = ColorField(
-        default='#888888',
+        default='#9A97B1',
         verbose_name='Textoo secundario / muted',
     )
     color_text_inverse = ColorField(
@@ -71,15 +71,15 @@ class ThemeConfiguration(SingletonModel):
     # Botones
     # -------------------------------------------------------------------------
     color_button = ColorField(
-        default='#C9A96E',
+        default='#FF1F76',
         verbose_name='Color botón primario',
     )
     color_button_hover = ColorField(
-        default='#B8935A',
+        default='#E31969',
         verbose_name='Color botón hover',
     )
     color_button_text = ColorField(
-        default='#0A0A0A',
+        default='#FFFFFF',
         verbose_name='Textoo en botón primario',
     )
 
@@ -87,11 +87,11 @@ class ThemeConfiguration(SingletonModel):
     # Bordes y Divisores
     # -------------------------------------------------------------------------
     color_border = ColorField(
-        default='#2A2A2A',
+        default='#2D2A3B',
         verbose_name='Color bordes',
     )
     color_border_focus = ColorField(
-        default='#C9A96E',
+        default='#FF1F76',
         verbose_name='Color borde foco (inputs)',
     )
 
@@ -108,13 +108,13 @@ class ThemeConfiguration(SingletonModel):
     # -------------------------------------------------------------------------
     font_heading = models.CharField(
         max_length=100,
-        default='Playfair Display',
+        default='Cinzel Decorative',
         verbose_name='Fuente para títulos (Google Fonts)',
         help_text='Nombre exacto en Google Fonts. Ej: Playfair Display, Cormorant Garamond',
     )
     font_body = models.CharField(
         max_length=100,
-        default='Inter',
+        default='Work Sans',
         verbose_name='Fuente para cuerpo (Google Fonts)',
         help_text='Nombre exacto en Google Fonts. Ej: Inter, DM Sans, Outfit',
     )

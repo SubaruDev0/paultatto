@@ -25,27 +25,34 @@ class Command(BaseCommand):
 
     # -------------------------------------------------------------------------
     def seed_site_config(self):
+        from django.conf import settings
         from apps.branding.models import SiteConfiguration
         config = SiteConfiguration.get_solo()
-        config.site_name        = 'Jared Ordenes'
-        config.tagline          = 'Primer Visagista SB en Concepción'
+        config.site_name        = 'Paul Ferrada Tattoo'
+        config.tagline          = 'Tatuajes personalizados en San Pedro de la Paz'
         config.description      = (
-            'Visagista profesional en Concepción. Especialista en análisis '
-            'de tipo de rostro y cortes según estructura facial. Agenda tu hora online.'
+            'Estudio de tatuajes en San Pedro de la Paz, Concepción. '
+            'Envía tu idea, tamaño en centímetros y zona a tatuar para una evaluación personalizada.'
         )
-        config.profession       = 'Visagista & Barbero'
-        config.city             = 'Concepción'
-        config.booking_cta_text = 'Agenda tu hora'
-        config.hero_title       = 'Tu mejor versión comienza aquí'
+        config.profession       = 'Tatuador'
+        config.city             = 'San Pedro de la Paz'
+        config.booking_cta_text = 'Solicitar reserva'
+        config.hero_title       = 'Diseños con carácter y precisión'
         config.hero_subtitle    = (
-            'Visagista profesional en Concepción. Cortes y asesorías '
-            'personalizadas según tu tipo de rostro.'
+            'Hola, soy Maykol. Cuéntame tu idea, referencia visual, tamaño en centímetros '
+            'y zona a tatuar para darte una respuesta clara y rápida.'
         )
-        config.footer_text      = '© 2026 Jared Ordenes. Todos los derechos reservados.'
-        config.instagram_url    = 'https://www.instagram.com/jared.ordenes'
+        config.footer_text      = '© 2026 Paul Ferrada Tattoo. Todos los derechos reservados.'
+        config.phone            = '+56 9 6222 5059'
+        config.whatsapp_number  = '+56962225059'
+        config.address          = 'San Pedro de la Paz, Concepción, Chile'
+        config.map_label        = 'San Pedro de la Paz, Concepción'
+        config.map_embed_url    = 'https://www.google.com/maps?q=San+Pedro+de+la+Paz,+Concepción,+Chile&output=embed'
+        config.booking_notification_email = getattr(settings, 'BOOKING_NOTIFICATION_EMAIL', '')
+        config.instagram_url    = 'https://www.instagram.com/paulferradatattoo/'
         config.meta_keywords    = (
-            'visagista concepcion, corte de pelo, tipo de rostro, '
-            'jared ordenes, visagismo SB, agenda online, barbería'
+            'tatuajes en concepción, tatuador san pedro de la paz, black and grey concepción, '
+            'paul ferrada tattoo, reserva tatuajes'
         )
         config.save()
         self.stdout.write('  → SiteConfiguration ✓')
@@ -54,35 +61,33 @@ class Command(BaseCommand):
     def seed_theme_config(self):
         from apps.theme.models import ThemeConfiguration
         theme = ThemeConfiguration.get_solo()
-        theme.color_primary       = '#C9A96E'
-        theme.color_secondary     = '#8B6B3D'
-        theme.color_accent        = '#E8C99A'
-        theme.color_bg            = '#0A0A0A'
-        theme.color_bg_alt        = '#111111'
-        theme.color_surface       = '#1A1A1A'
-        theme.color_surface_hover = '#222222'
-        theme.color_text          = '#F5F5F0'
-        theme.color_text_muted    = '#888888'
+        theme.color_primary       = '#FF1F76'
+        theme.color_secondary     = '#0FC8C6'
+        theme.color_accent        = '#FF7CAB'
+        theme.color_bg            = '#040407'
+        theme.color_bg_alt        = '#0B0B12'
+        theme.color_surface       = '#151520'
+        theme.color_surface_hover = '#1F1F2F'
+        theme.color_text          = '#F7F5FF'
+        theme.color_text_muted    = '#9A97B1'
         theme.color_text_inverse  = '#0A0A0A'
-        theme.color_button        = '#C9A96E'
-        theme.color_button_hover  = '#B8935A'
-        theme.color_button_text   = '#0A0A0A'
-        theme.color_border        = '#2A2A2A'
-        theme.color_border_focus  = '#C9A96E'
+        theme.color_button        = '#FF1F76'
+        theme.color_button_hover  = '#E31969'
+        theme.color_button_text   = '#FFFFFF'
+        theme.color_border        = '#2D2A3B'
+        theme.color_border_focus  = '#FF1F76'
         theme.color_success       = '#4CAF50'
         theme.color_error         = '#F44336'
         theme.color_warning       = '#FFA726'
         theme.color_info          = '#29B6F6'
-        theme.font_heading        = 'Playfair Display'
-        theme.font_body           = 'Inter'
+        theme.font_heading        = 'Cinzel Decorative'
+        theme.font_body           = 'Work Sans'
         theme.save()
         self.stdout.write('  → ThemeConfiguration ✓')
 
     # -------------------------------------------------------------------------
     def seed_services(self):
-        from apps.services.models import ServicioCategory, Servicio, ServicioPrecioFecha
-        from django.utils.text import slugify
-        import datetime
+        from apps.services.models import ServicioCategory, Servicio
 
         # Limpiar servicios anteriores (del boilerplate genérico)
         Servicio.objects.all().delete()
@@ -90,97 +95,80 @@ class Command(BaseCommand):
 
         # Categoría principal
         cat, _ = ServicioCategory.objects.get_or_create(
-            slug='visagismo',
-            defaults={'name': 'Visagismo & Corte', 'icon': '✦', 'order': 1},
+            slug='tatuajes',
+            defaults={'name': 'Tatuajes', 'icon': '🖤', 'order': 1},
         )
 
-        # ── Servicio 1: Asesoría Visagista ──────────────────────────────────
-        asesoria, _ = Servicio.objects.get_or_create(
-            slug='asesoria-visagista',
+        # ── Servicio 1: Evaluación de idea ──────────────────────────────────
+        Servicio.objects.get_or_create(
+            slug='evaluacion-de-idea',
             defaults={
                 'category': cat,
-                'name': 'Asesoría Visagista',
+                'name': 'Evaluación de idea y diseño',
                 'description': (
-                    '🔴 Sesión presencial de 90 minutos.\n\n'
-                    '¿Cansado de no saber qué hacer con tu cabello?\n'
-                    '¿Buscas potenciar tu atractivo?\n\n'
-                    '¡Has llegado al lugar indicado! 😎\n\n'
-                    'Análisis completo de tipo de rostro con recomendaciones '
-                    'personalizadas de corte, estilo y cuidado capilar.'
+                    'Conversamos concepto, composición y viabilidad de tu tatuaje.\n'
+                    'Ideal para definir estilo, tamaño en centímetros y zona corporal.'
                 ),
-                'duration_minutes': 90,
-                'price': 50000,   # Precio base (precio más reciente)
+                'duration_minutes': 40,
+                'price': 0,
                 'order': 1,
                 'is_featured': True,
                 'is_active': True,
             }
         )
 
-        # Reglas de precio por fecha para la Asesoría Visagista
-        # Febrero 2026 → $45.000 | Desde Marzo 2026 → $50.000
-        ServicioPrecioFecha.objects.get_or_create(
-            servicio=asesoria,
-            date_from=datetime.date(2026, 2, 1),
-            date_to=datetime.date(2026, 2, 28),
-            defaults={
-                'label': 'Precio Febrero 2026',
-                'price': 45000,
-            }
-        )
-        ServicioPrecioFecha.objects.get_or_create(
-            servicio=asesoria,
-            date_from=datetime.date(2026, 3, 1),
-            date_to=datetime.date(2026, 12, 31),
-            defaults={
-                'label': 'Precio Marzo 2026 en adelante',
-                'price': 50000,
-            }
-        )
-
-        # ── Servicio 2: Corte según tipo de rostro ──────────────────────────
+        # ── Servicio 2: Sesión black & grey ─────────────────────────────────
         Servicio.objects.get_or_create(
-            slug='corte-segun-tipo-de-rostro',
+            slug='sesion-tatuaje-black-grey',
             defaults={
                 'category': cat,
-                'name': 'Corte según Tipo de Rostro',
+                'name': 'Sesión Black & Grey',
                 'description': (
-                    'Servicio estándar de barbería — 45 minutos.\n\n'
-                    'Ubicación: Joaquín Prieto 775, Concepción.\n\n'
-                    'Este servicio incluye:\n'
-                    '1. Identificación del tipo de rostro.\n'
-                    '2. Adaptación del corte según estructura facial.\n'
-                    '3. Breve asesoría inicial (aprox. 3 minutos).\n'
-                    '4. Consideración de imágenes de referencia del cliente.\n\n'
-                    'Este servicio NO incluye:\n'
-                    '– Análisis de temperamento, cráneo o lectura facial.\n'
-                    '– Estudio de perfil profundo.\n'
-                    '– Dossier digital ni diagrama técnico profesional.'
+                    'Trabajo orientado a contraste, volumen y detalle.\n'
+                    'Perfecto para proyectos de realismo, sombras o composición artística.'
                 ),
-                'duration_minutes': 45,
-                'price': 18000,
+                'duration_minutes': 180,
+                'price': 0,
                 'order': 2,
                 'is_featured': True,
                 'is_active': True,
             }
         )
 
-        self.stdout.write('  → 2 servicios de Jared ✓')
-        self.stdout.write('  → Reglas de precio por fecha ✓')
+        # ── Servicio 3: Sesión lettering / fine line ────────────────────────
+        Servicio.objects.get_or_create(
+            slug='sesion-lettering-fine-line',
+            defaults={
+                'category': cat,
+                'name': 'Sesión Lettering y Fine Line',
+                'description': (
+                    'Diseños de líneas finas, palabras, nombres o frases con trazo limpio.\n'
+                    'Incluye preparación del stencil y ajuste del diseño antes de tatuar.'
+                ),
+                'duration_minutes': 150,
+                'price': 0,
+                'order': 3,
+                'is_featured': True,
+                'is_active': True,
+            }
+        )
+
+        self.stdout.write('  → 3 servicios de Paul Ferrada Tattoo ✓')
 
     # -------------------------------------------------------------------------
     def seed_schedule(self):
         from apps.scheduling.models import WorkSchedule
         from datetime import time
 
-        # Lunes a Sábado: 14:30 – 18:00 (horario real de Jared aprox)
+        # Martes a Sabado: 11:00 – 20:00
         schedule_data = [
-            (0, time(14, 30), time(18, 0), True),   # Lunes
-            (1, time(14, 30), time(18, 0), True),   # Martes
-            (2, time(14, 30), time(18, 0), True),   # Miércoles
-            (3, time(14, 30), time(18, 0), True),   # Jueves
-            (4, time(14, 30), time(18, 0), True),   # Viernes
-            (5, time(10, 0), time(14, 0), True),    # Sábado
-            (6, time(9, 0), time(17, 0), False),    # Domingo — cerrado
+            (0, time(11, 0), time(19, 0), False),   # Lunes
+            (1, time(11, 0), time(20, 0), True),    # Martes
+            (2, time(11, 0), time(20, 0), True),    # Miercoles
+            (3, time(11, 0), time(20, 0), True),    # Jueves
+            (4, time(11, 0), time(20, 0), True),    # Viernes
+            (5, time(11, 0), time(18, 0), True),    # Sabado
+            (6, time(11, 0), time(19, 0), False),   # Domingo
         ]
 
         for day, start, end, active in schedule_data:
@@ -192,4 +180,4 @@ class Command(BaseCommand):
                     'is_active': active,
                 },
             )
-        self.stdout.write('  → Horario de trabajo (Lun–Sáb) ✓')
+        self.stdout.write('  → Horario de trabajo (Mar-Sab) ✓')

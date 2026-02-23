@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.views.generic import RedirectView
 
 urlpatterns = [
     # Admin de Django
@@ -17,8 +18,10 @@ urlpatterns = [
     # Servicios
     path('servicios/', include('apps.services.urls')),
 
-    # Posts / Novedades (públicos)
-    path('novedades/', include('apps.posts.urls')),
+    # Posts / Galería (públicos)
+    path('galeria/', include('apps.posts.urls')),
+    path('novedades/', RedirectView.as_view(pattern_name='posts:list', permanent=True)),
+    path('novedades/<int:pk>/', RedirectView.as_view(pattern_name='posts:detail', permanent=True)),
 
     # Dashboard de administración personalizado
     path('dashboard/', include('apps.dashboard.urls')),

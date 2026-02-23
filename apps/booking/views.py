@@ -1,5 +1,6 @@
 """Vistas de Booking — flujo de reservas de varios pasos."""
 import json
+import logging
 from datetime import date, date as date_type, time as time_type, timedelta
 
 from django.contrib import messages
@@ -11,8 +12,11 @@ from django.views.generic import TemplateView
 from apps.scheduling.utils import get_available_slots
 from apps.services.models import Coupon, Servicio
 
+from .emails import send_booking_notifications
 from .forms import AppointmentForm
 from .models import Appointment
+
+logger = logging.getLogger(__name__)
 
 
 class BookingStepOneView(TemplateView):
@@ -45,16 +49,10 @@ class BookingStepTwoView(TemplateView):
         if not selected_date and available_dates:
             selected_date = available_dates[0]
 
-        if selected_date:
-            initial_price = service.get_price_for_date(date_type.fromisoformat(selected_date))
-        else:
-            initial_price = service.price
-
         return self.render_to_response({
             'service': service,
             'available_dates_json': json.dumps(available_dates),
             'initial_selected_date': selected_date,
-            'initial_price': int(initial_price),
         })
 
 
@@ -143,7 +141,6 @@ class BookingStepThreeView(TemplateView):
             'service': service,
             'selected_date': selected_date,
             'selected_time': selected_time,
-            'price_for_date': service.get_price_for_date(check_date),
             'form': form,
         })
 
@@ -183,7 +180,7 @@ class BookingStepThreeView(TemplateView):
             except Coupon.DoesNotExist:
                 messages.warning(request, f'El cupón "{coupon_code}" no existe.')
 
-        form = AppointmentForm(request.POST)
+        form = AppointmentForm(request.POST, request.FILES)
         if form.is_valid():
             appointment = form.save(commit=False)
             appointment.service = service
@@ -198,13 +195,26 @@ class BookingStepThreeView(TemplateView):
                 coupon.used_count += 1
                 coupon.save(update_fields=['used_count'])
 
+            try:
+                notification_status = send_booking_notifications(request, appointment)
+                if not notification_status['artist_sent']:
+                    messages.warning(
+                        request,
+                        'Reserva guardada, pero no hay correo de notificación configurado para el estudio.',
+                    )
+            except Exception:
+                logger.exception('Error enviando correos de reserva para %s', appointment.pk)
+                messages.warning(
+                    request,
+                    'Reserva guardada correctamente, pero hubo un problema al enviar los correos.',
+                )
+
             return redirect('booking:success', code=appointment.confirmation_code)
 
         return self.render_to_response({
             'service': service,
             'selected_date': selected_date,
             'selected_time': selected_time,
-            'price_for_date': base_price,
             'form': form,
         })
 

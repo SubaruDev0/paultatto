@@ -7,10 +7,10 @@ from .models import Appointment
 class AppointmentAdmin(admin.ModelAdmin):
     list_display = [
         'confirmation_code', 'client_name', 'client_phone',
-        'service', 'date', 'start_time', 'end_time', 'status', 'created_at',
+        'tattoo_zone', 'service', 'date', 'start_time', 'end_time', 'status', 'created_at',
     ]
     list_filter = ['status', 'date', 'service']
-    search_fields = ['client_name', 'client_phone', 'confirmation_code']
+    search_fields = ['client_name', 'client_phone', 'confirmation_code', 'tattoo_zone']
     list_editable = ['status']
     ordering = ['-date', '-start_time']
     readonly_fields = ['confirmation_code', 'created_at', 'updated_at']
@@ -20,7 +20,10 @@ class AppointmentAdmin(admin.ModelAdmin):
             'fields': ('service', 'date', 'start_time', 'end_time', 'status'),
         }),
         ('👤 Cliente', {
-            'fields': ('client_name', 'client_phone', 'client_email', 'notes'),
+            'fields': (
+                'client_name', 'client_phone', 'client_email',
+                'tattoo_idea', 'tattoo_size_cm', 'tattoo_zone', 'reference_image', 'notes',
+            ),
         }),
         ('🔑 Sistema', {
             'fields': ('confirmation_code', 'created_at', 'updated_at'),
